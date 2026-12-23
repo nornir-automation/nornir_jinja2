@@ -1,10 +1,7 @@
-from collections.abc import Callable
-from typing import Any
-
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from nornir.core.task import Result, Task
 
-FiltersDict = dict[str, Callable[..., str]]
+from ._filters import FiltersDict
 
 
 def template_file(
@@ -13,17 +10,17 @@ def template_file(
     path: str | None = None,
     jinja_filters: FiltersDict | None = None,
     jinja_env: Environment | None = None,
-    **kwargs: Any,
+    **kwargs: object,
 ) -> Result[str]:
     """
-    Renders contants of a file with jinja2. All the host data is available in the template
+    Render a Jinja2 template file with the current host available as ``host``.
 
     Either ``path`` or ``jinja_env`` must be provided.
 
     Arguments:
         template: filename
         path: path to dir with templates. Optional, and ignored when ``jinja_env`` is given
-        jinja_filters: jinja filters to enable. Defaults to nornir.config.jinja2.filters
+        jinja_filters: Additional filters to register on the environment.
         jinja_env: A fully configured jinja2 environment, including its own loader. The
             loader is never overridden from ``path``, so the environment must be able to
             find ``template`` on its own

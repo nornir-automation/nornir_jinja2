@@ -1,6 +1,6 @@
 [project]
 name = "nornir_jinja2"
-version = "1.0.0"
+version = "1.1.0"
 description = "Jinja2 plugins for nornir"
 authors = [{ name = "David Barroso", email = "dbarrosop@dravetech.com" }]
 license = "Apache-2.0"
@@ -13,12 +13,10 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
 ]
 dependencies = [
-    # The pre-release floor opts nornir (and only nornir) into prereleases.
-    # 3.7.0b1 is the first version where `Result` is generic, which the tasks'
-    # `Result[str]` return annotations need at import time.
-    "nornir>=3.7.0b1,<4",
+    "nornir>=3.7.0,<4",
     "jinja2>=2.11.2,<4",
 ]
 
@@ -29,6 +27,7 @@ Repository = "https://github.com/nornir-automation/nornir_jinja2"
 dev = [
     "click==8.0.1",
     "mypy",
+    "typing-extensions>=4.2",
     "ruff",
     "pytest",
     "nbval",
@@ -68,10 +67,6 @@ warn_unused_configs = true
 warn_unused_ignores = true
 warn_return_any = true
 warn_redundant_casts = true
-
-[[tool.mypy.overrides]]
-module = "tests.*"
-ignore_errors = true
 
 [tool.ruff]
 line-length = 100
