@@ -2,28 +2,53 @@
 
 ## 1.1.0
 
-### Python support
+With Nornir 3.7, mypy and Pyright can catch mistakes in how you use the
+text rendered by `template_file` and `template_string`. You can also process
+each host's configuration as soon as it finishes rendering.
 
-- Added support for Python 3.15. CI tests Python 3.10 through 3.15.
-- **1.1.0 is the last release to support Python 3.10.** Upgrade to Python
-  3.11 or later before installing the next release.
+**Upgrading from 1.0.0?** You can keep your templates, custom filters and
+`nr.run()` calls. Rendering behavior is unchanged. **Nornir 3.7.0 is now
+the minimum version.** If you pin an earlier version, update the constraint
+to `nornir>=3.7.0,<4` and refresh your lockfile.
 
-### Breaking changes
+> [!IMPORTANT]
+> We added Python 3.15 support and now test Python 3.10 through 3.15.
+> **1.1.0 is the last release to support Python 3.10.** Upgrade to Python
+> 3.11 or later before installing the next release.
 
-- Both tasks require Nornir 3.7.0 or later in the 3.x series. If you pin
-  Nornir to an older version, update that pin before upgrading.
+### Catch mistakes when using rendered text
 
-### Added
+In 1.0.0, type checkers treated `results[host].result` as `Any`. Both tasks
+now declare `Result[str]` and ship their annotations with the package
+via `py.typed` ([#44](https://github.com/nornir-automation/nornir_jinja2/pull/44)).
+Your editor can suggest string methods such as `.splitlines()` and flag
+calls like `.get("hostname")` that assume the rendered text is a dictionary.
 
-- `template_file` and `template_string` return `Result[str]`. Type checkers can
-  infer that `results[host].result` contains a string after a successful
-  `nr.run()`. Check `results[host].failed` before using the rendered text.
-- The package ships a `py.typed` marker so type checkers can use these annotations.
+### Process each configuration as its host finishes
+
+With the default threaded runner, you can inspect one configuration while
+other hosts are still rendering. Pass the same task and arguments you use
+with `nr.run()` to `nr.stream()` in [Nornir 3.7](https://github.com/nornir-automation/nornir/releases/tag/v3.7.0).
+
+```python
+from nornir_jinja2.plugins.tasks import template_string
+
+stream = nr.stream(template_string, template="hostname {{ host.name }}")
+for result in stream.results():
+    if result.failed:
+        print(f"{result.host} failed to render: {result.exception}")
+        continue
+    print(result.result.rstrip())
+```
+
+Check `failed` before sending a configuration to a device. When rendering
+fails, `result.result` can contain a traceback.
 
 ### Publishing
 
-- Publishing a GitHub release now uploads the wheel and source distribution
-  through PyPI Trusted Publishing. See [Releasing](RELEASING.md) for setup.
+Maintainers now publish the wheel and source distribution through PyPI
+Trusted Publishing when they publish a GitHub release. See [Releasing](RELEASING.md)
+for the one-time setup.
 
 ## 1.0.0
 
