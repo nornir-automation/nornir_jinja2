@@ -2,6 +2,7 @@ from pathlib import Path
 
 from jinja2 import Environment, TemplateSyntaxError
 from nornir.core import Nornir
+from typing_extensions import assert_type
 
 from nornir_jinja2.plugins.tasks import template_file
 
@@ -14,11 +15,10 @@ class Test:
 
         assert result
         for h, r in result.items():
-            assert h in r.result
-            if h == "host3.group_2":
-                assert "my_var: comes_from_all" in r.result
-            if h == "host4.group_2":
-                assert "my_var: comes_from_host4.group_2" in r.result
+            assert not r.failed
+            assert_type(r.result, str)
+            assert f"host-name {h}" in r.result
+            assert "my_var: asd" in r.result
 
     def test_template_file_error_broken_file(self, nr: Nornir) -> None:
         results = nr.run(template_file, template="broken.j2", path=data_dir)

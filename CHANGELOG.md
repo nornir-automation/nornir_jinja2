@@ -1,20 +1,68 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
 
-### Breaking changes
+nornir_jinja2 1.1.0 adds Python 3.15 support and typed results for both
+Jinja2 tasks. With Nornir 3.7, you can also process each host's configuration
+as soon as it finishes rendering.
 
-- The minimum nornir version is now 3.7.0b1. nornir 3.7 is still a pre-release, so
-  installers select it only when pre-releases are allowed for nornir.
+### Breaking change and upgrade instructions
 
-### Added
+**Nornir 3.7.0 or later in the 3.x series is required.** If you pin an
+older version, update the constraint to `nornir>=3.7.0,<4` and refresh
+your lockfile. If you need to stay on Nornir 3.6, keep `nornir-jinja2==1.0.0`.
 
-- `template_file` and `template_string` are annotated `-> Result[str]`. With nornir 3.7,
-  a type checker reads the rendered text in `result[host].result` as `str` instead of
-  `Any`. mypy 2.4.1 and older still report `Any`, because the task signatures contain
-  `Any` (`**kwargs: Any` and the `jinja_filters` callables); Pyright reports `str`.
-- The package ships a `py.typed` marker, so type checkers read its annotations when it is
-  installed.
+To upgrade from 1.0.0 with pip, run the following command. Your existing
+templates, custom filters and `nr.run()` calls work unchanged.
+
+```sh
+python -m pip install --upgrade "nornir-jinja2==1.1.0"
+```
+
+> [!IMPORTANT]
+> We test Python 3.10 through 3.15. **1.1.0 is the last release to support
+> Python 3.10.** Upgrade to Python 3.11 or later before the next release.
+
+### Typed results for both template tasks
+
+`template_file` and `template_string` now return `Result[str]`. With the
+`py.typed` marker in the installed package, mypy and Pyright infer `str`
+for `results[host].result` where they previously inferred `Any`
+([#44](https://github.com/nornir-automation/nornir_jinja2/pull/44)).
+For example, they can flag `.get("hostname")` on a rendered configuration
+before you run the task. Your editor can suggest string methods such as
+`.splitlines()`.
+
+### Process each configuration as its host finishes
+
+With the default threaded runner, you can inspect one configuration while
+other hosts are still rendering. Pass the same task and arguments you use
+with `nr.run()` to `nr.stream()` in [Nornir 3.7](https://github.com/nornir-automation/nornir/releases/tag/v3.7.0).
+
+```python
+from nornir_jinja2.plugins.tasks import template_string
+
+stream = nr.stream(template_string, template="hostname {{ host.name }}")
+for result in stream.results():
+    if result.failed:
+        print(f"{result.host} failed to render: {result.exception}")
+        continue
+    print(result.result.rstrip())
+```
+
+Check `failed` before sending a configuration to a device. When rendering
+fails, `result.result` can contain a traceback.
+
+### Publishing
+
+GitHub releases now use PyPI Trusted Publishing to upload the wheel and
+source distribution without a stored PyPI token
+([#46](https://github.com/nornir-automation/nornir_jinja2/pull/46)).
+
+### Contributors
+
+Thanks to [Damien Garros](https://github.com/dgarros) and
+[Patrick Ogenstad](https://github.com/ogenstad) for their contributions to 1.1.0.
 
 ## 1.0.0
 

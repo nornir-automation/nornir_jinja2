@@ -9,10 +9,13 @@
 nornir_jinja2
 =============
 
-Collection of simple plugins for `nornir <github.com/nornir-automation/nornir/>`_
+Collection of simple plugins for `Nornir <https://github.com/nornir-automation/nornir/>`_.
 
 Installation
 ------------
+
+Version 1.1.0 supports Python 3.10 through 3.15 and requires Nornir 3.7.0 or
+later in the 3.x series. This is the last release to support Python 3.10.
 
 .. code::
 

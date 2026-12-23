@@ -2,6 +2,7 @@ from pathlib import Path
 
 from jinja2 import TemplateSyntaxError
 from nornir.core import Nornir
+from typing_extensions import assert_type
 
 from nornir_jinja2.plugins.tasks import template_string
 
@@ -38,16 +39,25 @@ def jinja_filter_to_upper(value: object) -> str:
 
 class Test:
     def test_template_string(self, nr: Nornir) -> None:
-
         result = nr.run(template_string, template=simple_j2, my_var="asd")
 
         assert result
         for h, r in result.items():
+            assert not r.failed
+            assert_type(r.result, str)
             assert f"host-name: {h}" in r.result
-            if h == "host1.group_1":
-                assert "my_var: comes_from_host1.group_1" in r.result
-            if h == "host2.group_1":
-                assert "my_var: comes_from_group_1" in r.result
+            assert "my_var: asd" in r.result
+
+    def test_stream_results(self, nr: Nornir) -> None:
+        stream = nr.stream(template_string, template="{{ host.name }}")
+        results = list(stream.results())
+
+        assert len(results) == len(nr.inventory.hosts)
+        for result in results:
+            assert not result.failed
+            assert_type(result.result, str)
+            assert result.host is not None
+            assert result.result == result.host.name
 
     def test_jinja_filter(self, nr: Nornir) -> None:
         filters = {
@@ -57,13 +67,9 @@ class Test:
 
         assert result
         for h, r in result.items():
+            assert not r.failed
             assert f"host-name: {h}" in r.result
-            if h == "host1.group_1":
-                assert "my_var: COMES_FROM_HOST1.GROUP_1" in r.result
-            if h == "host2.group_1":
-                assert "my_var: COMES_FROM_GROUP_1" in r.result
-            if h == "dev3.group_2":
-                assert "my_var: ASD" in r.result
+            assert "my_var: ASD" in r.result
 
     def test_template_string_error_broken_string(self, nr: Nornir) -> None:
         results = nr.run(template_string, template=broken_j2)

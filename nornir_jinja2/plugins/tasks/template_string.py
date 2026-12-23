@@ -1,10 +1,7 @@
-from collections.abc import Callable
-from typing import Any
-
 from jinja2 import Environment, StrictUndefined
 from nornir.core.task import Result, Task
 
-FiltersDict = dict[str, Callable[..., str]]
+from ._filters import FiltersDict
 
 
 def template_string(
@@ -12,14 +9,15 @@ def template_string(
     template: str,
     jinja_filters: FiltersDict | None = None,
     jinja_env: Environment | None = None,
-    **kwargs: Any,
+    **kwargs: object,
 ) -> Result[str]:
     """
-    Renders a string with jinja2. All the host data is available in the template
+    Render a Jinja2 string with the current host available as ``host``.
 
     Arguments:
         template (string): template string
-        jinja_filters (dict): jinja filters to enable. Defaults to nornir.config.jinja2.filters
+        jinja_filters: Additional filters to register on the environment.
+        jinja_env: A configured Jinja2 environment to use for rendering.
         **kwargs: additional data to pass to the template
 
     Returns:
