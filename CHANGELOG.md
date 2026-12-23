@@ -2,27 +2,36 @@
 
 ## 1.1.0
 
-With Nornir 3.7, mypy and Pyright can catch mistakes in how you use the
-text rendered by `template_file` and `template_string`. You can also process
-each host's configuration as soon as it finishes rendering.
+nornir_jinja2 1.1.0 adds Python 3.15 support and typed results for both
+Jinja2 tasks. With Nornir 3.7, you can also process each host's configuration
+as soon as it finishes rendering.
 
-**Upgrading from 1.0.0?** You can keep your templates, custom filters and
-`nr.run()` calls. Rendering behavior is unchanged. **Nornir 3.7.0 is now
-the minimum version.** If you pin an earlier version, update the constraint
-to `nornir>=3.7.0,<4` and refresh your lockfile.
+### Breaking change and upgrade instructions
+
+**Nornir 3.7.0 or later in the 3.x series is required.** If you pin an
+older version, update the constraint to `nornir>=3.7.0,<4` and refresh
+your lockfile. If you need to stay on Nornir 3.6, keep `nornir-jinja2==1.0.0`.
+
+To upgrade from 1.0.0 with pip, run the following command. Your existing
+templates, custom filters and `nr.run()` calls work unchanged.
+
+```sh
+python -m pip install --upgrade "nornir-jinja2==1.1.0"
+```
 
 > [!IMPORTANT]
-> We added Python 3.15 support and now test Python 3.10 through 3.15.
-> **1.1.0 is the last release to support Python 3.10.** Upgrade to Python
-> 3.11 or later before installing the next release.
+> We test Python 3.10 through 3.15. **1.1.0 is the last release to support
+> Python 3.10.** Upgrade to Python 3.11 or later before the next release.
 
-### Catch mistakes when using rendered text
+### Typed results for both template tasks
 
-In 1.0.0, type checkers treated `results[host].result` as `Any`. Both tasks
-now declare `Result[str]` and ship their annotations with the package
-via `py.typed` ([#44](https://github.com/nornir-automation/nornir_jinja2/pull/44)).
-Your editor can suggest string methods such as `.splitlines()` and flag
-calls like `.get("hostname")` that assume the rendered text is a dictionary.
+`template_file` and `template_string` now return `Result[str]`. With the
+`py.typed` marker in the installed package, mypy and Pyright infer `str`
+for `results[host].result` where they previously inferred `Any`
+([#44](https://github.com/nornir-automation/nornir_jinja2/pull/44)).
+For example, they can flag `.get("hostname")` on a rendered configuration
+before you run the task. Your editor can suggest string methods such as
+`.splitlines()`.
 
 ### Process each configuration as its host finishes
 
@@ -46,9 +55,14 @@ fails, `result.result` can contain a traceback.
 
 ### Publishing
 
-Maintainers now publish the wheel and source distribution through PyPI
-Trusted Publishing when they publish a GitHub release. See [Releasing](RELEASING.md)
-for the one-time setup.
+GitHub releases now use PyPI Trusted Publishing to upload the wheel and
+source distribution without a stored PyPI token
+([#46](https://github.com/nornir-automation/nornir_jinja2/pull/46)).
+
+### Contributors
+
+Thanks to [Damien Garros](https://github.com/dgarros) and
+[Patrick Ogenstad](https://github.com/ogenstad) for their contributions to 1.1.0.
 
 ## 1.0.0
 
